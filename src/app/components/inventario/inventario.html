@@ -1,0 +1,495 @@
+
+<div class="inventario-module-container">
+
+  <p-toast position="top-center"></p-toast>
+
+  <!-- ENCABEZADO Y FILTROS -->
+  <div class="module-section-header">
+
+    <div class="header-title-group">
+      <span class="cyber-tag">RUMA // LOCAL CONSOLE LOG</span>
+      <h2>INVENTARIO DE MAQUINARIA Y ESTATUS OPERATIVO</h2>
+    </div>
+
+    <div class="filter-buttons-group">
+
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="filtroActivo() === 'TODOS'"
+        (click)="filtrarPor('TODOS')">
+        TODOS ({{ maquinariaList().length }})
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn available"
+        [class.active]="filtroActivo() === 'DISPONIBLE'"
+        (click)="filtrarPor('DISPONIBLE')">
+        🟢 DISPONIBLES
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn rented"
+        [class.active]="filtroActivo() === 'RENTADA'"
+        (click)="filtrarPor('RENTADA')">
+        🔵 RENTADAS
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn maintenance"
+        [class.active]="filtroActivo() === 'MANTENIMIENTO'"
+        (click)="filtrarPor('MANTENIMIENTO')">
+        🟡 MANTENIMIENTO
+      </button>
+
+      <button
+        type="button"
+        class="filter-btn broken"
+        [class.active]="filtroActivo() === 'DESCOMPUESTA'"
+        (click)="filtrarPor('DESCOMPUESTA')">
+        🔴 DESCOMPUESTAS
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="module-grid-layout">
+
+    <!-- FORMULARIO DE ALTA / EDICIÓN -->
+    <div class="cyber-card form-card">
+
+      <div class="card-header-line"></div>
+
+      <h3>
+        @if (editingEquipoId()) {
+          ✏️ MODIFICAR MAQUINARIA [{{ editingEquipoId() }}]
+        } @else {
+          ⚡ REGISTRAR NUEVA MAQUINARIA
+        }
+      </h3>
+
+      <form (submit)="guardarMaquinaria($event)" class="cyber-form">
+
+        <!-- NOMBRE Y ESTATUS -->
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label>NOMBRE / MODELO DE EQUIPO *</label>
+
+            <input
+              type="text"
+              [ngModel]="formModel().nombre"
+              (ngModelChange)="actualizarCampo('nombre', $event)"
+              name="nombre"
+              placeholder="Ej. Bailarina Parazzini"
+              required>
+
+          </div>
+
+          <div class="form-group">
+
+            <label>ESTATUS INICIAL</label>
+
+            <select
+              [ngModel]="formModel().estatus"
+              (ngModelChange)="actualizarCampo('estatus', $event)"
+              name="estatus"
+              class="cyber-select">
+
+              <option value="DISPONIBLE">DISPONIBLE PARA RENTA</option>
+              <option value="RENTADA">RENTADA EN OBRA</option>
+              <option value="MANTENIMIENTO">EN MANTENIMIENTO</option>
+              <option value="DESCOMPUESTA">DESCOMPUESTA / FUERA DE SERVICIO</option>
+
+            </select>
+
+          </div>
+
+        </div>
+
+        <!-- FOTOGRAFÍAS -->
+        <div class="form-row">
+
+          <div class="form-group">
+
+            <label>📸 FOTOGRAFÍA DE LA MAQUINARIA</label>
+
+            <input
+              #inputMaquinaria
+              type="file"
+              accept="image/*"
+              name="imagenMaquinaria"
+              class="hidden-file-input"
+              (change)="cargarImagen($event, 'imagen')">
+
+            @if (!formModel().imagen) {
+
+              <button
+                type="button"
+                class="cyber-file-upload-btn"
+                (click)="inputMaquinaria.click()">
+                <span>📂 SUBIR FOTO DEL EQUIPO</span>
+              </button>
+
+            } @else {
+
+              <div class="image-preview-container">
+
+                <img
+                  [src]="formModel().imagen"
+                  alt="Fotografía de maquinaria"
+                  class="equipment-thumb">
+
+                <button
+                  type="button"
+                  class="cyber-btn-cancel"
+                  (click)="quitarImagen('imagen'); inputMaquinaria.value = ''">
+                  🗑️ QUITAR FOTO
+                </button>
+
+              </div>
+
+            }
+
+          </div>
+
+          <div class="form-group">
+
+            <label>🧾 FOTOGRAFÍA DEL TICKET DE COMPRA</label>
+
+            <input
+              #inputTicket
+              type="file"
+              accept="image/*"
+              name="ticketCompra"
+              class="hidden-file-input"
+              (change)="cargarImagen($event, 'ticketCompra')">
+
+            @if (!formModel().ticketCompra) {
+
+              <button
+                type="button"
+                class="cyber-file-upload-btn"
+                (click)="inputTicket.click()">
+                <span>🧾 SUBIR TICKET DE COMPRA</span>
+              </button>
+
+            } @else {
+
+              <div class="image-preview-container">
+
+                <img
+                  [src]="formModel().ticketCompra"
+                  alt="Ticket de compra"
+                  class="equipment-thumb">
+
+                <button
+                  type="button"
+                  class="cyber-btn-cancel"
+                  (click)="quitarImagen('ticketCompra'); inputTicket.value = ''">
+                  🗑️ QUITAR TICKET
+                </button>
+
+              </div>
+
+            }
+
+          </div>
+
+        </div>
+
+        <!-- MANTENIMIENTO -->
+        <div class="form-group checkbox-group">
+
+          <label class="checkbox-label">
+
+            <input
+              type="checkbox"
+              [ngModel]="formModel().necesitaMantenimiento"
+              (ngModelChange)="actualizarCampo('necesitaMantenimiento', $event)"
+              name="necesitaMantenimiento">
+
+            <span>⚠️ ¿REQUIERE MANTENIMIENTO PRÓXIMO?</span>
+
+          </label>
+
+        </div>
+
+        <!-- NOTAS -->
+        <div class="form-group">
+
+          <label>NOTAS / OBSERVACIONES (FALTANTES, PIEZAS, DETALLES)</label>
+
+          <textarea
+            [ngModel]="formModel().notas"
+            (ngModelChange)="actualizarCampo('notas', $event)"
+            name="notas"
+            rows="2"
+            class="cyber-textarea"
+            placeholder="Ej. Le falta espejo lateral izq., orugas al 80%...">
+          </textarea>
+
+        </div>
+
+        <!-- BOTONES DEL FORMULARIO -->
+        <div class="button-group-actions">
+
+          <button
+            type="submit"
+            class="cyber-btn-submit"
+            [disabled]="guardando()">
+
+            <span>
+              {{
+                guardando()
+                  ? 'GUARDANDO...'
+                  : editingEquipoId()
+                    ? 'ACTUALIZAR EQUIPO ➔'
+                    : 'GUARDAR EQUIPO ➔'
+              }}
+            </span>
+
+          </button>
+
+          @if (editingEquipoId()) {
+
+            <button
+              type="button"
+              class="cyber-btn-cancel"
+              (click)="resetForm()">
+
+              <span>CANCELAR</span>
+
+            </button>
+
+          }
+
+        </div>
+
+      </form>
+
+    </div>
+
+    <!-- TABLA DE INVENTARIO -->
+    <div class="cyber-card list-card">
+
+      <div class="card-header-line"></div>
+
+      <h3>
+        📁 INVENTARIO DE FLOTA
+        (FILTRO: {{ filtroActivo() }} - CLIC EN FILA PARA EDITAR)
+      </h3>
+
+      <div class="table-container">
+
+        <table class="cyber-table">
+
+          <thead>
+            <tr>
+              <th>FOTO</th>
+              <th>ID & EQUIPO</th>
+              <th>ESTATUS</th>
+              <th>MANTENIMIENTO</th>
+              <th>NOTAS / OBSERVACIONES</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (item of maquinariaFiltrada(); track item.id) {
+
+              <tr
+                (click)="editarEquipo(item)"
+                class="clickable-row"
+                [class.editing-row]="editingEquipoId() === item.id">
+
+                <td>
+
+                  @if (item.imagen) {
+
+                    <img
+                      [src]="item.imagen"
+                      alt="Maquinaria"
+                      class="equipment-thumb">
+
+                  } @else {
+
+                    <span>SIN FOTO</span>
+
+                  }
+
+                </td>
+
+                <td>
+
+                  <div class="mono-text cyan-text">
+                    {{ item.id }}
+                  </div>
+
+                  <div class="company-name">
+                    {{ item.nombre }}
+                  </div>
+
+                </td>
+
+                <td>
+
+                  <span
+                    class="status-pill"
+                    [class]="item.estatus.toLowerCase()">
+
+                    {{ item.estatus }}
+
+                  </span>
+
+                </td>
+
+                <td>
+
+                  @if (item.necesitaMantenimiento) {
+
+                    <span class="badge-maint alert">
+                      ⚠️ REQUIERE
+                    </span>
+
+                  } @else {
+
+                    <span class="badge-maint ok">
+                      ✅ AL DÍA
+                    </span>
+
+                  }
+
+                </td>
+
+                <td>
+                  {{ item.notas || 'Sin observaciones' }}
+                </td>
+
+                <!-- ACCIONES -->
+                <td class="actions-cell" (click)="$event.stopPropagation()">
+
+                  <button
+                    type="button"
+                    class="action-btn edit-action"
+                    title="Editar maquinaria"
+                    aria-label="Editar maquinaria"
+                    (click)="editarEquipo(item)">
+                    <i class="pi pi-pencil"></i>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="action-btn delete-action"
+                    title="Eliminar maquinaria"
+                    aria-label="Eliminar maquinaria"
+                    [disabled]="eliminando()"
+                    (click)="confirmarEliminacion(item)">
+                    <i class="pi pi-trash"></i>
+                  </button>
+
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="6" class="empty-table-msg">
+                  NO HAY MAQUINARIA REGISTRADA EN ESTA CATEGORÍA
+                </td>
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE ELIMINACIÓN -->
+  @if (mostrarConfirmacionEliminar()) {
+
+    <div
+      class="modal-overlay"
+      (click)="cancelarEliminacion()">
+
+      <div
+        class="confirm-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-title"
+        (click)="$event.stopPropagation()">
+
+        <div class="confirm-icon">
+          <i class="pi pi-exclamation-triangle"></i>
+        </div>
+
+        <h3 id="confirm-title">CONFIRMAR ELIMINACIÓN</h3>
+
+        <p>
+          ¿Estás seguro de que deseas eliminar esta maquinaria?
+        </p>
+
+        @if (equipoAEliminar(); as equipo) {
+
+          <div class="equipment-to-delete">
+
+            <strong>{{ equipo.nombre }}</strong>
+
+            <span>ID: {{ equipo.id }}</span>
+
+          </div>
+
+        }
+
+        <p class="warning-text">
+          Esta acción no se puede deshacer.
+        </p>
+
+        <div class="confirm-actions">
+
+          <button
+            type="button"
+            class="modal-btn cancel-modal-btn"
+            [disabled]="eliminando()"
+            (click)="cancelarEliminacion()">
+
+            CANCELAR
+
+          </button>
+
+          <button
+            type="button"
+            class="modal-btn confirm-delete-btn"
+            [disabled]="eliminando()"
+            (click)="eliminarEquipoConfirmado()">
+
+            {{
+              eliminando()
+                ? 'ELIMINANDO...'
+                : 'SÍ, ELIMINAR'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

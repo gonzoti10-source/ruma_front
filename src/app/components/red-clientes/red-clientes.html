@@ -1,0 +1,578 @@
+
+<div
+  class="clientes-module-container"
+  (keydown)="cerrarConEscape($event)"
+  tabindex="-1"
+>
+  <p-toast position="top-center"></p-toast>
+
+  <!-- ENCABEZADO -->
+  <div class="module-section-header">
+    <div class="header-title-group">
+      <span class="cyber-tag">RUMA // CONTROL DE CLIENTES</span>
+      <h2>GESTIÓN DE RED DE CLIENTES Y CONSTRUCTORAS</h2>
+    </div>
+
+    <div class="stats-badge">
+      <span>
+        TOTAL REGISTRADOS:
+        <strong>{{ clients().length }}</strong>
+      </span>
+    </div>
+  </div>
+
+  <!-- AGREGAR CLIENTE -->
+  <div class="add-client-toolbar">
+    <button
+      type="button"
+      class="cyber-btn-submit toggle-form-btn"
+      (click)="toggleForm()"
+      [disabled]="editingClientId() !== null"
+    >
+      {{ showForm() ? '✖ CERRAR FORMULARIO' : '＋ AGREGAR NUEVO CLIENTE' }}
+    </button>
+  </div>
+
+  <!-- FORMULARIO -->
+  @if (showForm()) {
+    <div
+      class="form-overlay"
+      [class.edit-overlay]="editingClientId() !== null"
+      (click)="resetForm()"
+    >
+      <div
+        class="cyber-card form-card"
+        [class.edit-modal]="editingClientId() !== null"
+        role="dialog"
+        aria-modal="true"
+        [attr.aria-label]="editingClientId() !== null ? 'Editar cliente' : 'Agregar cliente'"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="card-header-line"></div>
+
+        <div class="form-modal-header">
+          <h3>
+            @if (editingClientId() !== null) {
+              ✏️ MODIFICAR CLIENTE [{{ editingClientId() }}]
+            } @else {
+              ⚡ REGISTRO DE NUEVO CLIENTE
+            }
+          </h3>
+
+          <button
+            type="button"
+            class="modal-close-btn modal-close-btn-ruma"
+            (click)="resetForm()"
+            aria-label="Cerrar formulario"
+            title="Cerrar"
+          >
+            <span aria-hidden="true">✕</span>
+          </button>
+        </div>
+
+        <form (submit)="guardar($event)" class="cyber-form">
+          <div class="form-section-title">1. DATOS GENERALES Y DE CONTACTO</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>EMPRESA / CONSTRUCTORA *</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().empresa"
+                name="empresa"
+                placeholder="Ej. Constructora Delta S.A."
+                required
+              >
+            </div>
+
+            <div class="form-group">
+              <label>NOMBRE DEL CONTACTO *</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().contacto"
+                name="contacto"
+                placeholder="Ej. Ing. Carlos Santana"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>TELÉFONO</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().telefono"
+                name="telefono"
+                placeholder="4771234567"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>CORREO ELECTRÓNICO</label>
+              <input
+                type="email"
+                [(ngModel)]="formModel().correo"
+                name="correo"
+                placeholder="facturas@constructora.com"
+              >
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>RFC *</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().rfc"
+                name="rfc"
+                placeholder="XAXX010101000"
+                style="text-transform: uppercase;"
+                required
+              >
+            </div>
+          </div>
+
+          <!-- INE: FRENTE Y REVERSO -->
+          <div class="form-section-title">IDENTIFICACIÓN OFICIAL — INE</div>
+
+          <p class="ine-upload-description">
+            Sube una fotografía del frente y otra del reverso de la identificación.
+            Los archivos se enviarán con los datos del cliente.
+          </p>
+
+          <div class="ine-upload-grid">
+            <!-- FRENTE -->
+            <div class="form-group ine-upload-card">
+              <label for="ineFrente">FRENTE DE LA INE</label>
+
+              @if (formModel().ineFrente) {
+                <div class="ine-image-preview">
+                  <img
+                    [src]="formModel().ineFrente"
+                    alt="Vista previa del frente de la INE"
+                  >
+
+                  <button
+                    type="button"
+                    class="ine-remove-image"
+                    (click)="quitarFotoIne('frente')"
+                    aria-label="Quitar foto del frente"
+                  >
+                    ✕ Quitar foto
+                  </button>
+                </div>
+              } @else {
+                <label for="ineFrente" class="ine-upload-zone">
+                  <span class="ine-upload-icon">＋</span>
+                  <strong>Seleccionar fotografía</strong>
+                  <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+                </label>
+              }
+
+              <input
+                id="ineFrente"
+                class="ine-file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="seleccionarFotoIne($event, 'frente')"
+              >
+            </div>
+
+            <!-- REVERSO -->
+            <div class="form-group ine-upload-card">
+              <label for="ineReverso">REVERSO DE LA INE</label>
+
+              @if (formModel().ineReverso) {
+                <div class="ine-image-preview">
+                  <img
+                    [src]="formModel().ineReverso"
+                    alt="Vista previa del reverso de la INE"
+                  >
+
+                  <button
+                    type="button"
+                    class="ine-remove-image"
+                    (click)="quitarFotoIne('reverso')"
+                    aria-label="Quitar foto del reverso"
+                  >
+                    ✕ Quitar foto
+                  </button>
+                </div>
+              } @else {
+                <label for="ineReverso" class="ine-upload-zone">
+                  <span class="ine-upload-icon">＋</span>
+                  <strong>Seleccionar fotografía</strong>
+                  <small>JPG, PNG o WEBP · Máximo 5 MB</small>
+                </label>
+              }
+
+              <input
+                id="ineReverso"
+                class="ine-file-input"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                (change)="seleccionarFotoIne($event, 'reverso')"
+              >
+            </div>
+          </div>
+
+          <div class="form-section-title">2. DATOS FISCALES Y CFDI</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>RÉGIMEN FISCAL</label>
+              <select
+                [(ngModel)]="formModel().regimenFiscal"
+                name="regimenFiscal"
+                class="cyber-select"
+              >
+                <option value="601">601 - General de Ley Personas Morales</option>
+                <option value="603">603 - Personas Morales con Fines no Lucrativos</option>
+                <option value="612">612 - Personas Físicas con Actividades Empresariales</option>
+                <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>USO DE CFDI</label>
+              <select
+                [(ngModel)]="formModel().usoCfdi"
+                name="usoCfdi"
+                class="cyber-select"
+              >
+                <option value="G01">G01 - Adquisición de mercancías</option>
+                <option value="G03">G03 - Gastos en general</option>
+                <option value="I03">I03 - Equipo de transporte / Maquinaria</option>
+                <option value="S01">S01 - Sin efectos fiscales</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>FORMA DE PAGO</label>
+              <select
+                [(ngModel)]="formModel().formaPago"
+                name="formaPago"
+                class="cyber-select"
+              >
+                <option value="PPD">PPD - Pago en Parcialidades o Diferido</option>
+                <option value="PUE">PUE - Pago en Una Sola Exhibición</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>ESTATUS OPERATIVO</label>
+              <select
+                [(ngModel)]="formModel().estatus"
+                name="estatus"
+                class="cyber-select"
+              >
+                <option value="ACTIVO">ACTIVO</option>
+                <option value="PENDIENTE">PENDIENTE</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-section-title">3. DOMICILIO FISCAL</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>CALLE Y NÚMERO</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().domicilio.calle"
+                name="calle"
+                placeholder="Av. Industrial #123"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>COLONIA</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().domicilio.colonia"
+                name="colonia"
+                placeholder="Colonia o fraccionamiento"
+              >
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label>MUNICIPIO / ALCALDÍA</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().domicilio.municipio"
+                name="municipio"
+                placeholder="León"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>ESTADO</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().domicilio.estado"
+                name="estado"
+                placeholder="Guanajuato"
+              >
+            </div>
+
+            <div class="form-group">
+              <label>CÓDIGO POSTAL</label>
+              <input
+                type="text"
+                [(ngModel)]="formModel().domicilio.codigoPostal"
+                name="codigoPostal"
+                placeholder="37000"
+                maxlength="10"
+              >
+            </div>
+          </div>
+
+          <div class="button-group-actions">
+            <button type="submit" class="cyber-btn-submit">
+              {{ editingClientId() !== null ? 'ACTUALIZAR CLIENTE ➔' : 'GUARDAR CLIENTE ➔' }}
+            </button>
+
+            <button
+              type="button"
+              class="cyber-btn-cancel"
+              (click)="resetForm()"
+            >
+              CANCELAR
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- DIRECTORIO -->
+  <div class="module-grid-layout">
+    <div class="cyber-card list-card">
+      <div class="card-header-line"></div>
+      <h3>📁 DIRECTORIO DE CLIENTES REGISTRADOS</h3>
+
+      <!-- BUSCADOR POR NOMBRE DEL CONTACTO O EMPRESA -->
+      <div class="client-search-toolbar">
+        <div class="client-search-box">
+          <span class="client-search-icon" aria-hidden="true">⌕</span>
+
+          <input
+            type="search"
+            name="busquedaNombre"
+            [ngModel]="busquedaNombre()"
+            (ngModelChange)="busquedaNombre.set($event)"
+            placeholder="Buscar por nombre del cliente o empresa..."
+            aria-label="Buscar clientes por nombre del contacto o empresa"
+            autocomplete="off"
+          >
+
+          @if (busquedaNombre()) {
+            <button
+              type="button"
+              class="client-search-clear"
+              (click)="limpiarBusqueda()"
+              aria-label="Limpiar búsqueda"
+              title="Limpiar búsqueda"
+            >
+              ✕
+            </button>
+          }
+        </div>
+
+        <span class="client-search-count">
+          {{ clientesFiltrados().length }}
+          de
+          {{ clients().length }}
+          clientes
+        </span>
+      </div>
+
+      <div class="table-container">
+        <table class="cyber-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>EMPRESA / CONTACTO</th>
+              <th>FACTURACIÓN (RFC / RÉGIMEN)</th>
+              <th>CORREO / PAGO</th>
+              <th>DOMICILIO FISCAL</th>
+              <th>ESTATUS</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (client of clientesFiltrados(); track client.id) {
+              <tr
+                (dblclick)="editar(client)"
+                class="clickable-row"
+                [class.editing-row]="editingClientId() === client.id"
+                title="Doble clic para ver o modificar"
+              >
+                <td class="mono-text cyan-text">{{ client.id }}</td>
+
+                <td>
+                  <div class="company-name">
+                    {{ client.empresa || 'SIN EMPRESA' }}
+                  </div>
+
+                  <div class="contact-sub">
+                    {{ client.contacto || 'Sin contacto' }} // 📞 {{ client.telefono || 'S/N' }}
+                  </div>
+
+                  @if (client.ineFrente || client.ineReverso) {
+                    <div class="contact-sub">
+                      INE: {{ client.ineFrente && client.ineReverso ? 'Frente y reverso' : 'Foto parcial' }}
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <div class="mono-text">{{ client.rfc || 'S/N' }}</div>
+                  <div class="contact-sub">Régimen: {{ client.regimenFiscal || 'S/N' }}</div>
+                  <div class="contact-sub">Uso CFDI: {{ client.usoCfdi || 'S/N' }}</div>
+                </td>
+
+                <td>
+                  <div class="mono-text">{{ client.correo || 'S/N' }}</div>
+                  <div class="status-pill inline-pill">{{ client.formaPago || 'S/N' }}</div>
+                </td>
+
+                <td class="contact-sub">
+                  <div>{{ client.domicilioFiscal.calle || 'S/N' }}</div>
+                  <div>{{ client.domicilioFiscal.colonia || 'S/N' }}</div>
+                  <div>C.P. {{ client.domicilioFiscal.codigoPostal || 'S/N' }}</div>
+                  <div>
+                    {{ client.domicilioFiscal.municipio || 'S/N' }},
+                    {{ client.domicilioFiscal.estado || 'S/N' }}
+                  </div>
+                </td>
+
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.active]="client.estatus === 'ACTIVO'"
+                    [class.pending]="client.estatus === 'PENDIENTE'"
+                  >
+                    {{ client.estatus || 'S/N' }}
+                  </span>
+                </td>
+
+                <td
+                  class="action-buttons-cell"
+                  (click)="$event.stopPropagation()"
+                  (dblclick)="$event.stopPropagation()"
+                >
+                  <button
+                    type="button"
+                    class="btn-action delete"
+                    (click)="solicitarEliminar(client)"
+                    title="Eliminar cliente"
+                    aria-label="Eliminar cliente"
+                  >🗑️</button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-row">
+                  @if (busquedaNombre().trim()) {
+                    NO SE ENCONTRARON CLIENTES CON ESE NOMBRE
+                  } @else {
+                    NO HAY CLIENTES REGISTRADOS AÚN
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PERSONALIZADO PARA ELIMINAR -->
+  @if (clientePorEliminar(); as cliente) {
+    <div class="delete-overlay" (click)="cancelarEliminar()">
+      <section
+        class="delete-modal"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="delete-modal-title"
+        aria-describedby="delete-modal-description"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="delete-modal-glow"></div>
+
+        <button
+          type="button"
+          class="delete-modal-close"
+          (click)="cancelarEliminar()"
+          [disabled]="eliminando()"
+          aria-label="Cerrar"
+        >✕</button>
+
+        <div class="delete-icon-wrap">
+          <div class="delete-icon-ring">
+            <span class="delete-icon">!</span>
+          </div>
+        </div>
+
+        <span class="delete-eyebrow">RUMA // ACCIÓN DESTRUCTIVA</span>
+        <h3 id="delete-modal-title">¿ELIMINAR CLIENTE?</h3>
+
+        <p id="delete-modal-description" class="delete-description">
+          Estás a punto de eliminar este registro de tu red de clientes.
+          Esta acción no se puede deshacer.
+        </p>
+
+        <div class="delete-client-preview">
+          <div class="delete-client-avatar">R</div>
+          <div class="delete-client-data">
+            <span class="delete-client-label">CLIENTE SELECCIONADO</span>
+            <strong>{{ cliente.empresa || 'Sin empresa' }}</strong>
+            <span>{{ cliente.contacto || 'Sin contacto' }}</span>
+            <small>ID DE REGISTRO: #{{ cliente.id }}</small>
+          </div>
+        </div>
+
+        <div class="delete-warning">
+          <span>⚠</span>
+          <span>El registro se eliminará permanentemente de la base de datos.</span>
+        </div>
+
+        <div class="delete-modal-actions">
+          <button
+            type="button"
+            class="delete-btn-cancel"
+            (click)="cancelarEliminar()"
+            [disabled]="eliminando()"
+          >CONSERVAR CLIENTE</button>
+
+          <button
+            type="button"
+            class="delete-btn-confirm"
+            (click)="confirmarEliminar()"
+            [disabled]="eliminando()"
+          >
+            @if (eliminando()) {
+              <span class="delete-spinner"></span>
+              ELIMINANDO...
+            } @else {
+              <span>🗑</span>
+              SÍ, ELIMINAR
+            }
+          </button>
+        </div>
+
+        <div class="delete-modal-footer">
+          <span class="footer-dot"></span>
+          CONFIRMA ESTA ACCIÓN ÚNICAMENTE SI ESTÁS SEGURO
+        </div>
+      </section>
+    </div>
+  }
+</div>

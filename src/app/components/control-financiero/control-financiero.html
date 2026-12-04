@@ -1,0 +1,590 @@
+
+<div class="finance-container">
+
+  <!-- ENCABEZADO -->
+  <header class="finance-header">
+    <div>
+      <span class="system-label">RUMA // SISTEMA FINANCIERO</span>
+      <h1>CONTROL <span>FINANCIERO</span></h1>
+      <p>Monitoreo de ingresos, gastos y rentabilidad del negocio.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-refresh" (click)="cargarInformacion()">
+        ↻ ACTUALIZAR
+      </button>
+
+      <button class="btn-primary" (click)="abrirFormularioGasto()">
+        + REGISTRAR GASTO
+      </button>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="error-message">{{ error() }}</div>
+  }
+
+  @if (cargando()) {
+    <div class="loading-message">
+      CARGANDO INFORMACIÓN FINANCIERA...
+    </div>
+  }
+
+  <!-- INDICADORES GENERALES -->
+  <section class="kpi-grid">
+
+    <article class="kpi-card income-card">
+      <div class="kpi-top">
+        <span>INGRESOS GENERADOS</span>
+        <span class="kpi-icon">↗</span>
+      </div>
+
+      <h2>
+        {{ ingresosAcumulados() | currency:'MXN':'symbol':'1.2-2' }}
+      </h2>
+
+      <small>Rentas acumuladas hasta hoy</small>
+    </article>
+
+    <article class="kpi-card expense-card">
+      <div class="kpi-top">
+        <span>GASTOS REGISTRADOS</span>
+        <span class="kpi-icon">↘</span>
+      </div>
+
+      <h2>
+        {{ gastosAcumulados() | currency:'MXN':'symbol':'1.2-2' }}
+      </h2>
+
+      <small>Gastos acumulados hasta hoy</small>
+    </article>
+
+    <article class="kpi-card profit-card">
+      <div class="kpi-top">
+        <span>UTILIDAD ESTIMADA</span>
+        <span class="kpi-icon">◆</span>
+      </div>
+
+      <h2>
+        {{ utilidadAcumulada() | currency:'MXN':'symbol':'1.2-2' }}
+      </h2>
+
+      <small>Ingresos generados menos gastos</small>
+    </article>
+
+    <article class="kpi-card rent-card">
+      <div class="kpi-top">
+        <span>RENTAS VENCIDAS</span>
+        <span class="kpi-icon">!</span>
+      </div>
+
+      <h2>{{ rentasVencidas().length }}</h2>
+
+      <small>Periodos de renta finalizados</small>
+    </article>
+
+  </section>
+
+  <!-- RESULTADO MENSUAL -->
+  <section class="monthly-highlight">
+
+    <div class="monthly-heading">
+      <div>
+        <span class="system-label">RENDIMIENTO POR PERIODO</span>
+        <h2>RESULTADO MENSUAL</h2>
+      </div>
+
+      <select
+        class="month-select"
+        [ngModel]="mesSeleccionado()"
+        (ngModelChange)="mesSeleccionado.set($event)"
+      >
+        @for (mes of mesesDisponibles(); track mes.valor) {
+          <option [value]="mes.valor">
+            {{ mes.nombre | titlecase }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <div class="monthly-grid">
+
+      <div class="monthly-item">
+        <span>INGRESOS DEL MES</span>
+
+        <strong class="neon-green">
+          {{ ingresosMesSeleccionado() | currency:'MXN':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+      <div class="monthly-item">
+        <span>GASTOS DEL MES</span>
+
+        <strong class="neon-red">
+          {{ gastosMesSeleccionado() | currency:'MXN':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+      <div class="monthly-item monthly-profit">
+        <span>UTILIDAD DEL MES</span>
+
+        <strong>
+          {{ utilidadMesSeleccionado() | currency:'MXN':'symbol':'1.2-2' }}
+        </strong>
+      </div>
+
+    </div>
+
+    <div class="monthly-note">
+      Los ingresos se asignan al mes en que se generan los días de renta.
+      Los días futuros no se contabilizan.
+    </div>
+
+  </section>
+
+  <!-- GRÁFICA -->
+  <section class="panel chart-panel">
+
+    <div class="section-heading">
+      <div>
+        <span class="system-label">ANÁLISIS DE DESEMPEÑO</span>
+        <h2>INGRESOS VS GASTOS</h2>
+      </div>
+
+      <span class="live-indicator">● HISTORIAL</span>
+    </div>
+
+    <div class="chart-area">
+
+      @for (mes of ingresosUltimosSeisMeses(); track mes.valor) {
+
+        <div class="chart-column">
+
+          <div class="bars">
+
+            <div
+              class="bar income-bar"
+              [style.height.%]="(mes.ingresos / maximoGrafica()) * 100"
+              [title]="'Ingresos: ' + (mes.ingresos | currency:'MXN')"
+            ></div>
+
+            <div
+              class="bar expense-bar"
+              [style.height.%]="(mes.gastos / maximoGrafica()) * 100"
+              [title]="'Gastos: ' + (mes.gastos | currency:'MXN')"
+            ></div>
+
+          </div>
+
+          <span class="chart-month">
+            {{ mes.nombre.split(' ')[0] }}
+          </span>
+
+          <small>{{ mes.nombre.split(' ')[1] }}</small>
+
+        </div>
+
+      }
+
+    </div>
+
+    <div class="chart-legend">
+      <span><i class="legend-income"></i> INGRESOS</span>
+      <span><i class="legend-expense"></i> GASTOS</span>
+    </div>
+
+  </section>
+
+  <!-- CONTROL DE RENTAS -->
+  <section class="panel rent-panel">
+
+    <div class="section-heading">
+      <div>
+        <span class="system-label">OPERACIONES DE RUMA</span>
+        <h2>CONTROL DE RENTAS</h2>
+      </div>
+
+      <span class="total-rentas">
+        {{ rentas().length }} REGISTROS
+      </span>
+    </div>
+
+    <div class="rent-summary">
+
+      <button
+        class="rent-counter"
+        [class.selected]="filtroRenta() === 'TODOS'"
+        (click)="cambiarFiltro('TODOS')"
+      >
+        <span>TODAS</span>
+        <strong>{{ rentas().length }}</strong>
+      </button>
+
+      <button
+        class="rent-counter active-counter"
+        [class.selected]="filtroRenta() === 'ACTIVO'"
+        (click)="cambiarFiltro('ACTIVO')"
+      >
+        <span>ACTIVAS</span>
+        <strong>{{ rentasActivas().length }}</strong>
+      </button>
+
+      <button
+        class="rent-counter warning-counter"
+        [class.selected]="filtroRenta() === 'POR_VENCER'"
+        (click)="cambiarFiltro('POR_VENCER')"
+      >
+        <span>POR VENCER</span>
+        <strong>{{ rentasPorVencer().length }}</strong>
+      </button>
+
+      <button
+        class="rent-counter expired-counter"
+        [class.selected]="filtroRenta() === 'VENCIDO'"
+        (click)="cambiarFiltro('VENCIDO')"
+      >
+        <span>VENCIDAS</span>
+        <strong>{{ rentasVencidas().length }}</strong>
+      </button>
+
+    </div>
+
+    <div class="table-wrapper">
+
+      <table class="finance-table">
+
+        <thead>
+          <tr>
+            <th>MAQUINARIA</th>
+            <th>CLIENTE</th>
+            <th>INICIO</th>
+            <th>FINAL</th>
+            <th>TARIFA / DÍA</th>
+            <th>ESTATUS</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (renta of rentasFiltradas(); track renta.id) {
+
+            <tr>
+              <td class="machine-name">
+                {{ renta.maquinariaNombre }}
+              </td>
+
+              <td>{{ renta.clienteEmpresa }}</td>
+
+              <td>
+                {{ renta.fechaInicio | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td>
+                {{ renta.fechaFinal | date:'dd/MM/yyyy' }}
+              </td>
+
+              <td class="money-cell">
+                {{ renta.cobroPorDia | currency:'MXN':'symbol':'1.2-2' }}
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [ngClass]="{
+                    'status-active': renta.estatusRenta === 'ACTIVO',
+                    'status-warning': renta.estatusRenta === 'POR_VENCER',
+                    'status-expired': renta.estatusRenta === 'VENCIDO'
+                  }"
+                >
+                  {{ obtenerEstatusTexto(renta.estatusRenta) }}
+                </span>
+              </td>
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="6" class="empty-row">
+                NO HAY RENTAS PARA MOSTRAR
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- REGISTRO DE GASTOS -->
+  <section class="panel expenses-panel">
+
+    <div class="section-heading">
+      <div>
+        <span class="system-label">EGRESOS DEL NEGOCIO</span>
+        <h2>REGISTRO DE GASTOS</h2>
+      </div>
+
+      <button class="btn-primary" (click)="abrirFormularioGasto()">
+        + NUEVO GASTO
+      </button>
+    </div>
+
+    <div class="table-wrapper">
+
+      <table class="finance-table">
+
+        <thead>
+          <tr>
+            <th>CONCEPTO</th>
+            <th>CATEGORÍA</th>
+            <th>MAQUINARIA</th>
+            <th>FECHA</th>
+            <th>IMPORTE</th>
+            <th>ACCIÓN</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (gasto of gastos(); track gasto.id) {
+
+            <tr>
+              <td class="machine-name">{{ gasto.concepto }}</td>
+
+              <td>{{ gasto.categoria }}</td>
+
+              <td>{{ gasto.maquinaria || 'GENERAL' }}</td>
+
+              <td>{{ gasto.fecha | date:'dd/MM/yyyy' }}</td>
+
+              <td class="expense-amount">
+                {{ gasto.importe | currency:'MXN':'symbol':'1.2-2' }}
+              </td>
+
+              <td>
+                <button
+                  class="btn-delete"
+                  (click)="eliminarGasto(gasto)"
+                  title="Eliminar gasto"
+                >
+                  ✕
+                </button>
+              </td>
+            </tr>
+
+          } @empty {
+
+            <tr>
+              <td colspan="6" class="empty-row">
+                TODAVÍA NO HAY GASTOS REGISTRADOS
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- HISTORIAL MENSUAL -->
+  <section class="panel history-panel">
+
+    <div class="section-heading">
+      <div>
+        <span class="system-label">REPORTE FINANCIERO</span>
+        <h2>HISTORIAL MENSUAL DE RUMA</h2>
+      </div>
+    </div>
+
+    <div class="table-wrapper">
+
+      <table class="finance-table">
+
+        <thead>
+          <tr>
+            <th>MES</th>
+            <th>INGRESOS</th>
+            <th>GASTOS</th>
+            <th>UTILIDAD</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (mes of historialMensual(); track mes.valor) {
+
+            <tr>
+              <td class="machine-name">
+                {{ mes.nombre | titlecase }}
+              </td>
+
+              <td class="money-cell">
+                {{ mes.ingresos | currency:'MXN':'symbol':'1.2-2' }}
+              </td>
+
+              <td class="expense-amount">
+                {{ mes.gastos | currency:'MXN':'symbol':'1.2-2' }}
+              </td>
+
+              <td
+                [class.neon-green]="mes.utilidad >= 0"
+                [class.neon-red]="mes.utilidad < 0"
+              >
+                {{ mes.utilidad | currency:'MXN':'symbol':'1.2-2' }}
+              </td>
+            </tr>
+
+          }
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </section>
+
+  <!-- MODAL DE GASTOS -->
+  @if (mostrarFormularioGasto()) {
+
+    <div
+      class="modal-overlay"
+      (click)="cerrarFormularioGasto()"
+    >
+
+      <div
+        class="expense-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <div class="modal-header">
+
+          <div>
+            <span class="system-label">RUMA // NUEVO REGISTRO</span>
+            <h2>REGISTRAR GASTO</h2>
+          </div>
+
+          <button
+            class="btn-close"
+            type="button"
+            (click)="cerrarFormularioGasto()"
+          >
+            ✕
+          </button>
+
+        </div>
+
+        <form (ngSubmit)="guardarGasto()">
+
+          <div class="form-group">
+            <label>CONCEPTO DEL GASTO</label>
+
+            <input
+              type="text"
+              name="concepto"
+              [(ngModel)]="nuevoGasto.concepto"
+              placeholder="Ej. Reparación de bailarina"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>CATEGORÍA</label>
+
+            <select
+              name="categoria"
+              [(ngModel)]="nuevoGasto.categoria"
+              required
+            >
+              <option value="">Selecciona una categoría</option>
+
+              @for (categoria of categoriasGasto; track categoria) {
+                <option [value]="categoria">
+                  {{ categoria }}
+                </option>
+              }
+
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>MAQUINARIA (OPCIONAL)</label>
+
+            <input
+              type="text"
+              name="maquinaria"
+              [(ngModel)]="nuevoGasto.maquinaria"
+              placeholder="Ej. Bailarina Wacker"
+            />
+          </div>
+
+          <div class="form-grid">
+
+            <div class="form-group">
+              <label>FECHA</label>
+
+              <input
+                type="date"
+                name="fecha"
+                [(ngModel)]="nuevoGasto.fecha"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label>IMPORTE ($)</label>
+
+              <input
+                type="number"
+                name="importe"
+                [(ngModel)]="nuevoGasto.importe"
+                min="0.01"
+                step="0.01"
+                placeholder="0.00"
+                required
+              />
+            </div>
+
+          </div>
+
+          <div class="form-group">
+            <label>DESCRIPCIÓN (OPCIONAL)</label>
+
+            <textarea
+              name="descripcion"
+              [(ngModel)]="nuevoGasto.descripcion"
+              rows="3"
+              placeholder="Detalles adicionales..."
+            ></textarea>
+          </div>
+
+          <div class="modal-actions">
+
+            <button
+              type="button"
+              class="btn-cancel"
+              (click)="cerrarFormularioGasto()"
+            >
+              CANCELAR
+            </button>
+
+            <button type="submit" class="btn-primary">
+              GUARDAR GASTO
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+
+  }
+
+</div>

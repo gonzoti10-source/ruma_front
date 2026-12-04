@@ -1,0 +1,296 @@
+.background {
+  font-family: Arial, Helvetica, sans-serif;
+  background-image: url('../../../assets/images/backgroundLogin1.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: #1a1a1a;
+  width: 100vw;
+  min-height: 100vh;
+  position: relative;
+}
+
+
+.headerSection {
+  background-image: url('../../../assets/images/rumaCiberPunk2.png');
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+  height: 200px; /* Altura ideal para que luzca sin ocupar toda la pantalla */
+}
+
+/* Centrado de pantalla completa */
+.login-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+/* Contenedor rectangular con padding interno holgado */
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 40px 20px; /* Generoso espacio alrededor */
+  padding-bottom: 120px;
+  background: rgba(10, 15, 30, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Título RUMA */
+.header-section {
+  text-align: center;
+  margin-bottom: 36px; /* Separación con respecto al primer input */
+}
+
+.logo-title {
+  color: #ffffff;
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  margin: 0;
+}
+
+/* Espaciado del formulario entero */
+.form-container {
+  display: flex;
+  flex-direction: column;
+  gap: 28px; /* Espacio uniforme entre Usuario, Contraseña y Botón */
+}
+
+/* Grupo de Label + Input */
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px; /* Separación vertical entre el texto del label y su caja */
+}
+
+.field-label {
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  
+  /* Efecto de brillo de neón */
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.6), 
+               0 0 10px rgba(0, 255, 255, 0.4), 
+               0 0 15px rgba(0, 255, 255, 0.2);
+}
+
+/* Inputs integrados con texto verde al escribir */
+.custom-input {
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #00ff66 !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  box-sizing: border-box;
+}
+
+.custom-input::placeholder {
+  color: rgba(255, 255, 255, 0.35) !important;
+  font-weight: normal;
+}
+
+.custom-input:focus {
+  border-color: #00ff66 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.3) !important;
+  outline: none;
+}
+
+/* Botón con margen superior para desmarcarlo de la contraseña */
+.submit-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.custom-btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 8px;
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  
+  /* Efecto de brillo de neón en el texto (igual que en los labels) */
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.6), 
+               0 0 10px rgba(0, 255, 255, 0.4), 
+               0 0 15px rgba(0, 255, 255, 0.2);
+               
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* Efecto al pasar el cursor o hacer foco en el botón */
+.custom-btn:hover, .custom-btn:focus {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: #00ff66 !important;
+  color: #00ff66 !important;
+  
+  /* Cambio de brillo a un tono verde neón intenso al interactuar */
+  text-shadow: 0 0 8px rgba(0, 255, 102, 0.8), 
+               0 0 15px rgba(0, 255, 102, 0.5);
+               
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.4) !important;
+  outline: none;
+}
+
+/* Estilos base para los textos de las esquinas */
+.corner-text {
+  position: absolute;
+  bottom: 25px;
+  font-size: 1.1rem; /* Letra más grande y legible */
+  font-weight: 800;
+  letter-spacing: 2.5px;
+  color: #00ff66;
+  z-index: 10;
+  pointer-events: none;
+  font-family: 'Courier New', Courier, monospace, sans-serif; /* Toque industrial/hacker */
+  
+  /* Combinación de animaciones: parpadeo neón, cambio de color y fallo cibernético (glitch) */
+  animation: 
+    neonColorShift 6s infinite alternate ease-in-out,
+    cyberGlitch 4s infinite ease-in-out;
+}
+
+.bottom-left {
+  left: 35px;
+}
+
+.bottom-right {
+  right: 35px;
+  letter-spacing: 2px;
+}
+
+/* 1. Transición de color entre Verde Neón y Azul Cian Neón con variación de luz */
+@keyframes neonColorShift {
+  0%, 15% {
+    color: #00ff66;
+    text-shadow: 0 0 8px rgba(0, 255, 102, 0.9),
+                 0 0 20px rgba(0, 255, 102, 0.6),
+                 0 0 30px rgba(0, 255, 102, 0.3);
+  }
+  30% {
+    color: #00f0ff;
+    text-shadow: 0 0 8px rgba(0, 240, 255, 0.9),
+                 0 0 20px rgba(0, 240, 255, 0.6),
+                 0 0 30px rgba(0, 240, 255, 0.3);
+  }
+  45%, 55% {
+    color: #00ffcc;
+    text-shadow: 0 0 10px rgba(0, 255, 204, 0.9),
+                 0 0 25px rgba(0, 255, 204, 0.7);
+  }
+  70% {
+    color: #00ff66;
+    text-shadow: 0 0 8px rgba(0, 255, 102, 0.9),
+                 0 0 20px rgba(0, 255, 102, 0.5);
+  }
+  100% {
+    color: #00f0ff;
+    text-shadow: 0 0 12px rgba(0, 240, 255, 1),
+                 0 0 25px rgba(0, 240, 255, 0.7),
+                 0 0 35px rgba(0, 240, 255, 0.4);
+  }
+}
+
+/* 2. Efecto de animación "Glitch" y parpadeo aleatorio tipo neón defectuoso */
+@keyframes cyberGlitch {
+  0%, 82%, 84%, 86%, 88%, 100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  83% {
+    transform: translate(-2px, 1px);
+    opacity: 0.4;
+  }
+  85% {
+    transform: translate(2px, -1px);
+    opacity: 0.9;
+  }
+  87% {
+    transform: translate(-1px, -2px);
+    opacity: 0.2;
+  }
+  95% {
+    opacity: 0.8;
+  }
+  96% {
+    opacity: 0.1;
+  }
+  97% {
+    opacity: 1;
+  }
+}
+
+/* ==========================================
+   FORZAR PRIMENG TOAST AL CENTRO SUPERIOR
+   ========================================== */
+/* ==========================================
+   PRIMENG TOAST - CYBERPUNK MODERNO
+   ========================================== */
+
+/* Posicionamiento en el centro superior */
+::ng-deep .p-toast.p-toast-top-center {
+  top: 25px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+}
+
+/* Tarjeta principal del Toast */
+::ng-deep .p-toast .p-toast-message {
+  background: rgba(12, 12, 22, 0.95) !important;
+  border: 1px solid #00ffcc !important;
+  border-radius: 12px !important; /* Esquinas redondeadas */
+  color: #ffffff !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 255, 204, 0.3) !important;
+  padding: 8px 12px !important;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+/* Contenido interno y tipografía */
+::ng-deep .p-toast .p-toast-message .p-toast-message-content {
+  background: transparent !important;
+  gap: 12px !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-summary {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.5px !important;
+  color: #00ffcc !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-detail {
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  color: #e0e0e0 !important;
+}
+
+/* Iconos y botón de cerrar del Toast */
+::ng-deep .p-toast .p-toast-message .p-toast-icon-close {
+  color: #00ffcc !important;
+  transition: all 0.2s ease !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-icon-close:hover {
+  color: #00ff66 !important;
+}

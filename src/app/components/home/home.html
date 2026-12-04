@@ -1,0 +1,95 @@
+<div class="hud-container">
+  <div class="cyber-grid"></div>
+  <div class="scanlines"></div>
+
+  <!-- Encabezado HUD Superior -->
+  <header class="hud-header">
+    <div class="brand-section">
+      <div class="status-indicator">
+        <span class="pulse-dot"></span>
+        <span class="status-text">SYSTEM ONLINE // HUD v4.0</span>
+      </div>
+      <h1 class="system-title">
+        <span class="title-ruma">RUMA</span> 
+        <span class="title-sub">RENTAS & MAQUINARIA</span>
+      </h1>
+    </div>
+
+    <!-- Indicador / Botón de Estado -->
+    <div class="route-display-box">
+      @if (isModuleOpen()) {
+        <button class="back-carousel-btn" (click)="closeModule()">⬅ VOLVER AL CARRUSEL</button>
+      } @else {
+        <span class="route-label">ESTADO:</span>
+        <span class="route-path">SELECCIONE MÓDULO</span>
+      }
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL: CAMBIA ENTRE CARRUSEL Y MÓDULO ABIERTO -->
+  <main class="hud-main">
+    @if (!isModuleOpen()) {
+      <!-- VISTA 1: EL CARRUSEL 3D -->
+      <div class="carousel-stage animate-fade">
+        <button class="nav-btn nav-prev" (click)="prevSlide()">
+          <span class="arrow">◀</span>
+          <span class="btn-text">ANTERIOR</span>
+        </button>
+
+        <div class="carousel-3d-wrapper">
+          @for (module of modules; track module.id; let idx = $index) {
+            <div 
+              class="carousel-card-3d"
+              [class.accent-cyan]="module.accentColor === 'cyan'"
+              [class.accent-green]="module.accentColor === 'green'"
+              [class.accent-amber]="module.accentColor === 'amber'"
+              [class.accent-magenta]="module.accentColor === 'magenta'"
+              [style]="getCardTransform(idx)"
+              (click)="openModule(idx)">
+              
+              <div class="card-inner">
+                <div class="card-header">
+                  <span class="module-badge">{{ module.badge }}</span>
+                  <span class="module-id">0{{ idx + 1 }} // CORE</span>
+                </div>
+
+                <div class="card-body">
+                  <span class="cyber-icon">{{ module.icon }}</span>
+                  <h2 class="module-title">{{ module.title }}</h2>
+                  <p class="module-path-tag">{{ module.fullPath }}</p>
+                  <p class="module-summary">{{ module.summary }}</p>
+                </div>
+
+                <div class="card-footer">
+                  <span class="click-hint">⚡ ENTRAR AL MÓDULO ➔</span>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <button class="nav-btn nav-next" (click)="nextSlide()">
+          <span class="btn-text">SIGUIENTE</span>
+          <span class="arrow">▶</span>
+        </button>
+      </div>
+
+    } @else {
+      <!-- VISTA 2: EL MÓDULO ABIERTO EN PANTALLA COMPLETA (ROUTER-OUTLET) -->
+      <section class="active-module-view animate-fade">
+        <div class="module-view-header">
+
+        </div>
+        <div class="module-outlet-body">
+          <router-outlet></router-outlet>
+        </div>
+      </section>
+    }
+  </main>
+
+  <!-- Esquinas Inferiores -->
+  <footer class="hud-footer">
+    <div class="corner-text bottom-left">SISTEMA DE RENTA DE MAQUINARIA</div>
+    <div class="corner-text bottom-right">© BABYFACE & RAYMOND</div>
+  </footer>
+</div>

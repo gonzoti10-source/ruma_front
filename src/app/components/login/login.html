@@ -1,0 +1,65 @@
+<div class="background">
+  <p-toast position="top-center"></p-toast>
+<div class="login-wrapper">
+  
+  <div class="login-card">
+    
+    <!-- Título principal de RUMA -->
+    <div class="headerSection">
+      
+    </div>
+
+    <!-- Formulario estructurado -->
+    <form class="form-container">
+      
+      <!-- Bloque de Usuario -->
+      <div class="field-group">
+        <label class="field-label">USUARIO</label>
+        <input 
+          type="text" 
+          pInputText 
+          name="username"
+          [(ngModel)]="usuario"
+          placeholder="USUARIO" 
+          class="custom-input" />
+      </div>
+
+      <!-- Bloque de Contraseña -->
+      <div class="field-group">
+        <label class="field-label">CONTRASEÑA</label>
+        <input 
+          type="password" 
+          pInputText 
+          name="password"
+          [(ngModel)]="password"
+          placeholder="••••••••" 
+          class="custom-input" />
+      </div>
+
+      <!-- Botón de Iniciar Sesión -->
+<button 
+  pButton 
+  type="submit" 
+  (click)="iniciarSesion()"
+  class="custom-btn">
+  
+  INICIAR
+</button>
+
+    </form>
+
+  </div>
+
+</div>
+
+<!-- Texto inferior izquierdo: Sistema (Esquina inferior izquierda) -->
+  <div class="corner-text bottom-left">
+    SISTEMA DE RENTA DE MAQUINARIA
+  </div>
+
+  <div class="corner-text bottom-right">
+    © RUMA
+  </div>
+
+</div>
+

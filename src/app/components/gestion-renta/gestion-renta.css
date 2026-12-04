@@ -1,0 +1,1218 @@
+/* ==========================================================================
+   ESTILOS DEL MÓDULO EQUIPOS RENTADOS (CYBERPUNK HUD)
+   ========================================================================== */
+
+.rentas-module-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.module-section-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  background: rgba(10, 15, 30, 0.8);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  padding: 0.9rem 1.2rem;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+}
+
+@media(min-width: 900px) {
+  .module-section-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
+
+.cyber-tag {
+  font-size: 0.65rem;
+  color: #00ff66;
+  font-family: monospace;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+}
+
+.module-section-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.5);
+}
+
+.filter-buttons-group {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  background: rgba(3, 7, 18, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #9ca3af;
+  padding: 0.35rem 0.7rem;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.65rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.filter-btn:hover {
+  border-color: #00f0ff;
+  color: #00f0ff;
+}
+
+.filter-btn.active {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: #00f0ff;
+  color: #00f0ff;
+  font-weight: bold;
+  box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+}
+
+.filter-btn.active-status.active { background: rgba(0, 255, 102, 0.2); border-color: #00ff66; color: #00ff66; box-shadow: 0 0 10px rgba(0, 255, 102, 0.4); }
+.filter-btn.warning-status.active { background: rgba(255, 183, 3, 0.2); border-color: #ffb703; color: #ffb703; box-shadow: 0 0 10px rgba(255, 183, 3, 0.4); }
+.filter-btn.expired-status.active { background: rgba(255, 0, 110, 0.2); border-color: #ff006e; color: #ff006e; box-shadow: 0 0 10px rgba(255, 0, 110, 0.4); }
+
+.module-grid-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.cyber-card {
+  position: relative;
+  background: rgba(10, 15, 30, 0.85);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: 10px;
+  padding: 1.2rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.card-header-line {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+}
+
+.cyber-card h3 {
+  margin: 0 0 1rem 0;
+  font-size: 0.95rem;
+  color: #00f0ff;
+  letter-spacing: 1.5px;
+}
+
+.cyber-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.form-row-3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.8rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.form-group label {
+  font-size: 0.62rem;
+  color: #9ca3af;
+  font-family: monospace;
+  letter-spacing: 1px;
+  font-weight: bold;
+}
+
+.form-group input, 
+.cyber-select {
+  background: rgba(3, 7, 18, 0.9);
+  border: 1px solid rgba(0, 255, 102, 0.3);
+  color: #ffffff;
+  padding: 0.5rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.form-group input:focus, .cyber-select:focus {
+  border-color: #00ff66;
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+}
+
+.button-group-actions {
+  display: flex;
+  gap: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.cyber-btn-submit {
+  flex: 1;
+  background: rgba(0, 255, 102, 0.15);
+  border: 1px solid #00ff66;
+  color: #00ff66;
+  padding: 0.6rem;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cyber-btn-submit:hover {
+  background: #00ff66;
+  color: #030712;
+  box-shadow: 0 0 15px rgba(0, 255, 102, 0.6);
+}
+
+.cyber-btn-cancel {
+  background: rgba(255, 0, 110, 0.15);
+  border: 1px solid #ff006e;
+  color: #ff006e;
+  padding: 0.6rem;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.cyber-btn-cancel:hover {
+  background: #ff006e;
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(255, 0, 110, 0.6);
+}
+
+.table-container {
+  overflow-x: auto;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.cyber-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.78rem;
+}
+
+.cyber-table th {
+  background: rgba(3, 7, 18, 0.95);
+  color: #9ca3af;
+  padding: 0.6rem;
+  font-family: monospace;
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(0, 240, 255, 0.3);
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.cyber-table td {
+  padding: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #d1d5db;
+  vertical-align: middle;
+}
+
+.clickable-row {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.clickable-row:hover {
+  background: rgba(0, 240, 255, 0.08) !important;
+}
+
+.editing-row {
+  background: rgba(255, 183, 3, 0.15) !important;
+  border-left: 3px solid #ffb703;
+}
+
+.mono-text {
+  font-family: monospace;
+}
+
+.cyan-text {
+  color: #00f0ff;
+  font-weight: bold;
+}
+
+.company-name {
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.contact-sub {
+  font-size: 0.68rem;
+  color: #9ca3af;
+}
+
+.status-pill {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.62rem;
+  font-family: monospace;
+  font-weight: bold;
+}
+
+.status-pill.activo { background: rgba(0, 255, 102, 0.15); color: #00ff66; border: 1px solid rgba(0, 255, 102, 0.4); }
+.status-pill.por_vencer { background: rgba(255, 183, 3, 0.15); color: #ffb703; border: 1px solid rgba(255, 183, 3, 0.4); }
+.status-pill.vencido { background: rgba(255, 0, 110, 0.15); color: #ff006e; border: 1px solid rgba(255, 0, 110, 0.4); }
+
+.action-buttons-cell {
+  text-align: center;
+}
+
+.btn-action {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: transform 0.2s;
+}
+
+.btn-action:hover {
+  transform: scale(1.25);
+}
+
+.empty-row {
+  text-align: center;
+  color: #6b7280;
+  font-family: monospace;
+  padding: 1.5rem !important;
+}
+
+
+/* ESTILOS P-TOAST */ 
+/* ==========================================
+   PRIMENG TOAST
+   ========================================== */
+
+::ng-deep .p-toast.p-toast-top-center {
+  top: 25px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+
+  max-width: calc(100vw - 30px);
+}
+
+::ng-deep .p-toast .p-toast-message {
+  background: rgba(12, 12, 22, 0.97) !important;
+
+  border: 1px solid #00ffcc !important;
+  border-radius: 12px !important;
+
+  color: #ffffff !important;
+
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.6),
+    0 0 15px rgba(0, 255, 204, 0.3) !important;
+
+  padding: 8px 12px !important;
+
+  font-family:
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-message-content {
+  background: transparent !important;
+  gap: 12px !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-summary {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  letter-spacing: 0.5px !important;
+  color: #00ffcc !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-detail {
+  font-weight: 400 !important;
+  font-size: 13px !important;
+  color: #e0e0e0 !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-icon-close {
+  color: #00ffcc !important;
+  transition: all 0.2s ease !important;
+}
+
+::ng-deep .p-toast .p-toast-message .p-toast-icon-close:hover {
+  color: #00ff66 !important;
+}
+
+/* ==========================================
+   AUTOCOMPLETABLE DE MAQUINARIA
+========================================== */
+
+.machinery-autocomplete {
+  position: relative;
+  min-width: 0;
+}
+
+.autocomplete-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.autocomplete-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.autocomplete-wrapper input:focus {
+  border-color: #00f5ff;
+  box-shadow:
+    0 0 5px rgba(0, 245, 255, 0.5),
+    0 0 15px rgba(0, 245, 255, 0.2);
+  outline: none;
+}
+
+.autocomplete-wrapper input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  max-height: 240px;
+  overflow-y: auto;
+  z-index: 1000;
+
+  background: #080d18;
+  border: 1px solid #00eaff;
+  border-radius: 5px;
+
+  box-shadow:
+    0 0 8px rgba(0, 234, 255, 0.35),
+    0 0 20px rgba(0, 234, 255, 0.12),
+    inset 0 0 12px rgba(0, 234, 255, 0.04);
+}
+
+.autocomplete-option {
+  width: 100%;
+  min-height: 55px;
+  padding: 10px 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  color: #e8faff;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(0, 234, 255, 0.13);
+
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.autocomplete-option:last-child {
+  border-bottom: none;
+}
+
+.autocomplete-option:hover {
+  background: rgba(0, 234, 255, 0.12);
+  box-shadow: inset 3px 0 0 #00eaff;
+}
+
+.machine-option-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.machine-option-info strong {
+  color: #00f5ff;
+  font-size: 12px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.machine-option-info small {
+  color: #8299ad;
+  font-size: 10px;
+}
+
+.machine-status {
+  flex-shrink: 0;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+
+.machine-status.available {
+  color: #00ff9d;
+  border-color: rgba(0, 255, 157, 0.45);
+  background: rgba(0, 255, 157, 0.08);
+}
+
+.machine-status.rented {
+  color: #ffbd4a;
+  border-color: rgba(255, 189, 74, 0.4);
+  background: rgba(255, 189, 74, 0.08);
+}
+
+.autocomplete-empty {
+  padding: 18px 12px;
+  color: #ff4d8d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.autocomplete-status {
+  display: block;
+  margin-top: 7px;
+  color: #00eaff;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.selected-machine-message {
+  display: block;
+  margin-top: 8px;
+  color: #00ff9d !important;
+  font-size: 10px;
+  letter-spacing: 0.6px;
+}
+
+.selected-machine-message span {
+  margin-right: 5px;
+  font-weight: 900;
+}
+
+/* Scroll del autocompletable */
+
+.autocomplete-dropdown::-webkit-scrollbar {
+  width: 5px;
+}
+
+.autocomplete-dropdown::-webkit-scrollbar-track {
+  background: #080d18;
+}
+
+.autocomplete-dropdown::-webkit-scrollbar-thumb {
+  background: #00eaff;
+  border-radius: 10px;
+}
+
+
+/* ==========================================
+   SELECTOR CYBERPUNK DE ARCHIVOS
+========================================== */
+
+.contract-photo-group {
+  width: 100%;
+}
+
+.contract-file-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.cyber-file-picker {
+  width: 100%;
+  min-height: 78px;
+  box-sizing: border-box;
+  padding: 14px 16px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  background:
+    linear-gradient(
+      120deg,
+      rgba(0, 234, 255, 0.09),
+      rgba(10, 14, 30, 0.95) 55%,
+      rgba(255, 43, 214, 0.07)
+    );
+
+  border: 1px dashed #00eaff;
+  border-radius: 5px;
+
+  color: #e8faff;
+  cursor: pointer;
+
+  box-shadow:
+    inset 0 0 15px rgba(0, 234, 255, 0.04),
+    0 0 8px rgba(0, 234, 255, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.cyber-file-picker:hover {
+  border-color: #ff2bd6;
+  background:
+    linear-gradient(
+      120deg,
+      rgba(0, 234, 255, 0.13),
+      rgba(10, 14, 30, 0.95) 50%,
+      rgba(255, 43, 214, 0.13)
+    );
+
+  box-shadow:
+    0 0 8px rgba(0, 234, 255, 0.3),
+    0 0 15px rgba(255, 43, 214, 0.15);
+
+  transform: translateY(-2px);
+}
+
+.contract-file-hidden:focus-visible + .cyber-file-picker {
+  outline: 2px solid #ff2bd6;
+  outline-offset: 4px;
+}
+
+.cyber-file-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #00f5ff;
+  font-size: 25px;
+
+  background: rgba(0, 234, 255, 0.08);
+  border: 1px solid rgba(0, 234, 255, 0.4);
+  border-radius: 4px;
+
+  text-shadow: 0 0 10px #00eaff;
+}
+
+.cyber-file-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cyber-file-copy strong {
+  color: #00f5ff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.cyber-file-copy small {
+  color: #8499ad;
+  font-size: 9px;
+  letter-spacing: 0.7px;
+}
+
+.cyber-file-action {
+  margin-left: auto;
+  flex-shrink: 0;
+
+  padding: 9px 12px;
+
+  color: #ff2bd6;
+  background: rgba(255, 43, 214, 0.07);
+  border: 1px solid rgba(255, 43, 214, 0.6);
+  border-radius: 3px;
+
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1px;
+
+  transition: all 0.2s ease;
+}
+
+.cyber-file-picker:hover .cyber-file-action {
+  color: #fff;
+  background: #ff2bd6;
+  box-shadow: 0 0 12px rgba(255, 43, 214, 0.5);
+}
+
+
+/* ==========================================
+   PREVISUALIZACIÓN DEL CONTRATO
+========================================== */
+
+.contract-preview {
+  margin-top: 15px;
+  padding: 12px;
+
+  background: rgba(0, 234, 255, 0.035);
+  border: 1px solid rgba(0, 234, 255, 0.35);
+  border-radius: 5px;
+
+  box-shadow: inset 0 0 15px rgba(0, 234, 255, 0.04);
+}
+
+.contract-preview img {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+
+  background: #050912;
+  border: 1px solid rgba(0, 234, 255, 0.2);
+  border-radius: 3px;
+}
+
+.contract-preview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 12px;
+}
+
+.contract-preview-actions span {
+  color: #00ff9d;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+}
+
+.contract-empty {
+  margin-top: 12px;
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+
+  background: rgba(10, 14, 30, 0.7);
+  border: 1px dashed rgba(255, 43, 214, 0.35);
+  border-radius: 5px;
+}
+
+.contract-empty span {
+  font-size: 27px;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 8px rgba(255, 43, 214, 0.5));
+}
+
+.contract-empty p {
+  margin: 0;
+  color: #8499ad;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 600px) {
+  .cyber-file-picker {
+    padding: 11px;
+    gap: 9px;
+  }
+
+  .cyber-file-icon {
+    width: 35px;
+    height: 35px;
+    font-size: 20px;
+  }
+
+  .cyber-file-copy strong {
+    font-size: 9px;
+  }
+
+  .cyber-file-copy small {
+    font-size: 8px;
+  }
+
+  .cyber-file-action {
+    padding: 7px;
+    font-size: 8px;
+  }
+
+  .contract-preview-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* ==========================================
+   BOTÓN CYBERPUNK PARA ELIMINAR
+========================================== */
+
+.cyber-delete-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 112px;
+  padding: 9px 13px;
+
+  background: rgba(255, 35, 75, 0.07);
+  border: 1px solid rgba(255, 55, 85, 0.55);
+  border-radius: 4px;
+
+  color: #ff536e;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+
+  cursor: pointer;
+  overflow: hidden;
+  transition: all 0.25s ease;
+}
+
+.cyber-delete-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 45, 80, 0.18),
+    transparent
+  );
+  transform: translateX(-110%);
+  transition: transform 0.4s ease;
+}
+
+.cyber-delete-btn:hover::before {
+  transform: translateX(110%);
+}
+
+.cyber-delete-btn:hover {
+  background: rgba(255, 35, 75, 0.18);
+  border-color: #ff315c;
+  color: #ffffff;
+  box-shadow:
+    0 0 8px rgba(255, 35, 75, 0.45),
+    inset 0 0 8px rgba(255, 35, 75, 0.12);
+  transform: translateY(-2px);
+}
+
+.delete-btn-icon {
+  font-size: 19px;
+  line-height: 1;
+  color: #ff315c;
+}
+
+.cyber-delete-btn:hover .delete-btn-icon {
+  color: #ffffff;
+  text-shadow: 0 0 9px #ff315c;
+}
+
+.delete-btn-text {
+  position: relative;
+  z-index: 1;
+}
+
+.cyber-delete-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ==========================================
+   FONDO DEL MODAL
+========================================== */
+
+.cyber-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(2, 5, 14, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  animation: cyberBackdropIn 0.2s ease;
+}
+
+/* ==========================================
+   CONTENEDOR DEL MODAL
+========================================== */
+
+.cyber-confirm-modal {
+  position: relative;
+  width: 100%;
+  max-width: 510px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(13, 24, 39, 0.98),
+      rgba(5, 10, 22, 0.99)
+    );
+
+  border: 1px solid rgba(0, 234, 255, 0.45);
+  border-radius: 7px;
+
+  box-shadow:
+    0 0 15px rgba(0, 234, 255, 0.12),
+    0 0 50px rgba(0, 0, 0, 0.7),
+    inset 0 0 30px rgba(0, 234, 255, 0.025);
+
+  overflow: hidden;
+
+  animation: cyberModalIn 0.25s ease;
+}
+
+/* Línea superior */
+
+.cyber-modal-top-line {
+  width: 100%;
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    #ff315c,
+    #ff2bd6,
+    #00eaff
+  );
+
+  box-shadow: 0 0 12px rgba(0, 234, 255, 0.6);
+}
+
+/* ==========================================
+   ENCABEZADO
+========================================== */
+
+.cyber-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+
+  padding: 25px 27px 20px;
+
+  border-bottom: 1px solid rgba(0, 234, 255, 0.13);
+}
+
+.cyber-warning-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid #ff315c;
+  border-radius: 50%;
+
+  color: #ff315c;
+  font-size: 28px;
+  font-weight: 900;
+
+  background: rgba(255, 49, 92, 0.08);
+
+  box-shadow:
+    0 0 12px rgba(255, 49, 92, 0.2),
+    inset 0 0 12px rgba(255, 49, 92, 0.08);
+}
+
+.cyber-modal-kicker {
+  display: block;
+  margin-bottom: 6px;
+
+  color: #00eaff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.cyber-modal-header h2 {
+  margin: 0;
+
+  color: #f5fbff;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1.3px;
+}
+
+/* ==========================================
+   CONTENIDO
+========================================== */
+
+.cyber-modal-content {
+  padding: 22px 27px;
+}
+
+.cyber-modal-warning {
+  margin: 0 0 17px;
+
+  color: #a8bacb;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* Datos de la renta */
+
+.cyber-delete-details {
+  padding: 6px 15px;
+
+  background: rgba(0, 234, 255, 0.035);
+  border: 1px solid rgba(0, 234, 255, 0.16);
+  border-left: 3px solid #00eaff;
+}
+
+.cyber-detail-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 12px 0;
+
+  border-bottom: 1px solid rgba(0, 234, 255, 0.09);
+}
+
+.cyber-detail-row:last-child {
+  border-bottom: none;
+}
+
+.cyber-detail-row span {
+  flex-shrink: 0;
+
+  color: #7e9bad;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.cyber-detail-row strong {
+  color: #e8faff;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+/* Advertencia */
+
+.cyber-modal-danger-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-top: 18px;
+  padding: 12px;
+
+  background: rgba(255, 49, 92, 0.07);
+  border: 1px solid rgba(255, 49, 92, 0.22);
+
+  color: #ff7188;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+}
+
+.cyber-modal-danger-message span {
+  font-size: 18px;
+}
+
+/* ==========================================
+   BOTONES DEL MODAL
+========================================== */
+
+.cyber-modal-actions {
+  display: flex;
+  gap: 12px;
+
+  padding: 0 27px 22px;
+}
+
+.cyber-modal-cancel,
+.cyber-modal-confirm {
+  flex: 1;
+  min-height: 43px;
+  padding: 10px 12px;
+
+  border-radius: 3px;
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cyber-modal-cancel {
+  background: rgba(0, 234, 255, 0.05);
+  border: 1px solid rgba(0, 234, 255, 0.4);
+
+  color: #00eaff;
+}
+
+.cyber-modal-cancel:hover:not(:disabled) {
+  background: rgba(0, 234, 255, 0.15);
+  border-color: #00eaff;
+
+  box-shadow: 0 0 12px rgba(0, 234, 255, 0.2);
+}
+
+.cyber-modal-confirm {
+  background: rgba(255, 49, 92, 0.12);
+  border: 1px solid #ff315c;
+
+  color: #ff617d;
+}
+
+.cyber-modal-confirm:hover:not(:disabled) {
+  background: #ff315c;
+  color: #ffffff;
+
+  box-shadow: 0 0 16px rgba(255, 49, 92, 0.4);
+}
+
+.cyber-modal-cancel:disabled,
+.cyber-modal-confirm:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   PIE DEL MODAL
+========================================== */
+
+.cyber-modal-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+
+  padding: 11px 27px;
+
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(0, 234, 255, 0.1);
+
+  color: #557282;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ==========================================
+   ANIMACIONES
+========================================== */
+
+@keyframes cyberBackdropIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes cyberModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 550px) {
+  .cyber-confirm-modal {
+    max-width: 100%;
+  }
+
+  .cyber-modal-header {
+    padding: 20px 17px;
+  }
+
+  .cyber-modal-content {
+    padding: 18px 17px;
+  }
+
+  .cyber-modal-actions {
+    flex-direction: column-reverse;
+    padding: 0 17px 18px;
+  }
+
+  .cyber-modal-footer {
+    padding: 10px 17px;
+    font-size: 7px;
+  }
+
+  .cyber-modal-header h2 {
+    font-size: 15px;
+  }
+
+  .cyber-detail-row {
+    gap: 8px;
+  }
+
+  .cyber-detail-row strong {
+    font-size: 10px;
+  }
+}

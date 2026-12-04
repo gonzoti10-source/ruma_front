@@ -1,0 +1,454 @@
+
+<div class="rentas-module-container">
+
+  <p-toast position="top-center"></p-toast>
+
+  <!-- ENCABEZADO -->
+  <div class="module-section-header">
+    <div class="header-title-group">
+      <span class="cyber-tag">CONTRATOS RUMA // CONTROL DE RENTAS</span>
+      <h2>ASIGNACIÓN Y CONTROL DE EQUIPOS RENTADOS</h2>
+    </div>
+
+    <!-- FILTROS -->
+    <div class="filter-buttons-group">
+      <button type="button" class="filter-btn"
+        [class.active]="filtroActivo() === 'TODOS'"
+        (click)="filtrarPor('TODOS')">
+        TODOS ({{ rentasList().length }})
+      </button>
+
+      <button type="button" class="filter-btn active-status"
+        [class.active]="filtroActivo() === 'ACTIVO'"
+        (click)="filtrarPor('ACTIVO')">
+        🟢 ACTIVOS
+      </button>
+
+      <button type="button" class="filter-btn warning-status"
+        [class.active]="filtroActivo() === 'POR_VENCER'"
+        (click)="filtrarPor('POR_VENCER')">
+        🟡 POR VENCER
+      </button>
+
+      <button type="button" class="filter-btn expired-status"
+        [class.active]="filtroActivo() === 'VENCIDO'"
+        (click)="filtrarPor('VENCIDO')">
+        🔴 VENCIDOS
+      </button>
+    </div>
+  </div>
+
+  <div class="module-grid-layout">
+
+    <!-- FORMULARIO DE RENTA -->
+    <div class="cyber-card form-card">
+      <div class="card-header-line"></div>
+
+      <h3>
+        @if (editingRentaId()) {
+          ✏️ MODIFICAR CONTRATO DE RENTA [{{ editingRentaId() }}]
+        } @else {
+          ⚡ NUEVA RENTA DE MAQUINARIA
+        }
+      </h3>
+
+      <form (submit)="guardarRenta($event)" class="cyber-form">
+
+        <div class="form-row">
+
+          <!-- MAQUINARIA -->
+          <div class="form-group">
+            <label>MAQUINARIA *</label>
+
+            <select
+              [ngModel]="formModel().maquinariaNombre"
+              (ngModelChange)="seleccionarMaquinaria($event)"
+              name="maquinariaNombre"
+              class="cyber-select"
+              required>
+
+              <option value="" disabled>
+                @if (cargandoMaquinaria()) {
+                  CARGANDO MAQUINARIA...
+                } @else {
+                  SELECCIONA UNA MAQUINARIA
+                }
+              </option>
+
+              @for (
+                maquinaria of maquinariaDisponibleParaRenta();
+                track maquinaria.id
+              ) {
+                <option [ngValue]="maquinaria.nombre">
+                  {{ maquinaria.nombre }} — {{ maquinaria.estatus }}
+                </option>
+              }
+            </select>
+
+            @if (!cargandoMaquinaria() && maquinariaDisponibleParaRenta().length === 0) {
+              <small>No hay maquinaria disponible en el inventario.</small>
+            }
+          </div>
+
+          <!-- CLIENTES -->
+          <div class="form-group">
+            <label>EMPRESA / CLIENTE *</label>
+
+            <select
+              [ngModel]="formModel().clienteId"
+              (ngModelChange)="seleccionarCliente($event)"
+              name="clienteId"
+              class="cyber-select"
+              required>
+
+              <option [ngValue]="0" disabled>
+                @if (cargandoClientes()) {
+                  CARGANDO CLIENTES...
+                } @else {
+                  SELECCIONA UN CLIENTE
+                }
+              </option>
+
+              @for (cliente of clients(); track cliente.id) {
+                <option [ngValue]="cliente.id">
+                  {{ cliente.empresa }} — {{ cliente.contacto }}
+                </option>
+              }
+            </select>
+
+            @if (!cargandoClientes() && clients().length === 0) {
+              <small>No hay clientes registrados.</small>
+            }
+          </div>
+
+        </div>
+
+        <!-- FECHAS Y COBRO -->
+        <div class="form-row-3">
+
+          <div class="form-group">
+            <label>FECHA DE INICIO *</label>
+            <input
+              type="date"
+              [(ngModel)]="formModel().fechaInicio"
+              name="fechaInicio"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label>FECHA FINAL *</label>
+            <input
+              type="date"
+              [(ngModel)]="formModel().fechaFinal"
+              name="fechaFinal"
+              required>
+          </div>
+
+          <div class="form-group">
+            <label>COBRO POR DÍA ($ MXN) *</label>
+            <input
+              type="number"
+              [(ngModel)]="formModel().cobroPorDia"
+              name="cobroPorDia"
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+              required>
+          </div>
+
+        </div>
+
+        <!-- ESTATUS -->
+        <div class="form-group">
+          <label>ESTATUS DE LA RENTA</label>
+
+          <select
+            [(ngModel)]="formModel().estatusRenta"
+            name="estatusRenta"
+            class="cyber-select">
+
+            <option value="ACTIVO">ACTIVO EN OBRA</option>
+            <option value="POR_VENCER">POR VENCER</option>
+            <option value="VENCIDO">VENCIDO</option>
+          </select>
+        </div>
+
+        <!-- FOTOGRAFÍA DEL CONTRATO -->
+        <div class="form-group contract-photo-group">
+          <label>FOTOGRAFÍA DEL CONTRATO</label>
+
+          <input
+            id="fotoContrato"
+            type="file"
+            accept="image/*"
+            (change)="seleccionarFotoContrato($event)"
+            class="contract-file-hidden">
+
+          <label for="fotoContrato" class="cyber-file-picker">
+            <span class="cyber-file-icon">▣</span>
+
+            <span class="cyber-file-copy">
+              <strong>SELECCIONAR ARCHIVO</strong>
+              <small>JPG / PNG / WEBP — MÁXIMO 5 MB</small>
+            </span>
+
+            <span class="cyber-file-action">EXAMINAR</span>
+          </label>
+
+          @if (formModel().contratoFoto) {
+            <div class="contract-preview">
+              <img
+                [src]="formModel().contratoFoto"
+                alt="Fotografía del contrato">
+
+              <div class="contract-preview-actions">
+                <span>FOTOGRAFÍA DEL CONTRATO CARGADA</span>
+
+                <button
+                  type="button"
+                  class="cyber-btn-cancel"
+                  (click)="quitarFotoContrato()">
+                  QUITAR FOTOGRAFÍA
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="contract-empty">
+              <span>📄</span>
+              <p>NO SE HA AGREGADO UNA FOTOGRAFÍA</p>
+            </div>
+          }
+        </div>
+
+        <!-- BOTONES -->
+        <div class="button-group-actions">
+
+          <button
+            type="submit"
+            class="cyber-btn-submit"
+            [disabled]="guardando() || eliminando()">
+
+            <span>
+              @if (guardando()) {
+                GUARDANDO...
+              } @else {
+                {{ editingRentaId() ? 'ACTUALIZAR CONTRATO ➔' : 'REGISTRAR RENTA ➔' }}
+              }
+            </span>
+          </button>
+
+          @if (editingRentaId()) {
+            <button
+              type="button"
+              class="cyber-btn-cancel"
+              (click)="resetForm()">
+              <span>CANCELAR</span>
+            </button>
+          }
+        </div>
+
+      </form>
+    </div>
+
+    <!-- TABLA DE RENTAS -->
+    <div class="cyber-card list-card">
+      <div class="card-header-line"></div>
+
+      <h3>
+        📁 CONTROL DE CONTRATOS
+        (FILTRO: {{ filtroActivo() }} - CLIC EN FILA PARA EDITAR)
+      </h3>
+
+      <div class="table-container">
+        <table class="cyber-table">
+
+          <thead>
+            <tr>
+              <th>ID RENTA</th>
+              <th>MAQUINARIA</th>
+              <th>EMPRESA / CLIENTE</th>
+              <th>PERIODO</th>
+              <th>COBRO / DÍA</th>
+              <th>CONTRATO</th>
+              <th>ESTATUS</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (item of rentasFiltradas(); track item.id) {
+              <tr
+                (click)="editarRenta(item)"
+                class="clickable-row"
+                [class.editing-row]="editingRentaId() === item.id">
+
+                <td class="mono-text cyan-text">
+                  {{ item.id }}
+                </td>
+
+                <td>
+                  <div class="company-name">
+                    {{ item.maquinariaNombre }}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="company-name">
+                    {{ item.clienteEmpresa }}
+                  </div>
+                </td>
+
+                <td class="mono-text contact-sub">
+                  📅 {{ item.fechaInicio || 'S/F' }}
+                  <br>
+                  ➔ {{ item.fechaFinal || 'S/F' }}
+                </td>
+
+                <td class="mono-text cyan-text">
+                  $ {{ item.cobroPorDia | number:'1.2-2' }} MXN
+                </td>
+
+                <td>
+                  @if (item.contratoFoto) {
+                    <span class="status-pill activo">📄 ADJUNTO</span>
+                  } @else {
+                    <span class="status-pill vencido">SIN FOTO</span>
+                  }
+                </td>
+
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.activo]="item.estatusRenta === 'ACTIVO'"
+                    [class.por_vencer]="item.estatusRenta === 'POR_VENCER'"
+                    [class.vencido]="item.estatusRenta === 'VENCIDO'">
+                    {{ item.estatusRenta }}
+                  </span>
+                </td>
+
+                <!-- ACCIONES -->
+                <td
+                  class="action-buttons-cell"
+                  (click)="$event.stopPropagation()">
+
+                  <button
+                    type="button"
+                    class="cyber-delete-btn"
+                    (click)="solicitarEliminarRenta(item)"
+                    [disabled]="eliminando() || guardando()"
+                    title="Eliminar contrato">
+
+                    <span class="delete-btn-icon">⌫</span>
+                    <span class="delete-btn-text">ELIMINAR</span>
+                  </button>
+
+                </td>
+              </tr>
+
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-row">
+                  NO HAY CONTRATOS DE RENTA REGISTRADOS BAJO ESTE FILTRO
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ==========================================
+     DIÁLOGO CYBERPUNK DE CONFIRMACIÓN
+========================================== -->
+
+@if (rentaPendienteEliminar(); as renta) {
+  <div
+    class="cyber-modal-backdrop"
+    (click)="cancelarEliminarRenta()">
+
+    <div
+      class="cyber-confirm-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-modal-title"
+      (click)="$event.stopPropagation()">
+
+      <div class="cyber-modal-top-line"></div>
+
+      <div class="cyber-modal-header">
+        <div class="cyber-warning-icon">!</div>
+
+        <div>
+          <span class="cyber-modal-kicker">RUMA // SISTEMA DE CONTRATOS</span>
+          <h2 id="delete-modal-title">CONFIRMAR ELIMINACIÓN</h2>
+        </div>
+      </div>
+
+      <div class="cyber-modal-content">
+        <p class="cyber-modal-warning">
+          ESTÁS A PUNTO DE ELIMINAR EL SIGUIENTE CONTRATO.
+        </p>
+
+        <div class="cyber-delete-details">
+          <div class="cyber-detail-row">
+            <span>ID DE RENTA</span>
+            <strong>#{{ renta.id }}</strong>
+          </div>
+
+          <div class="cyber-detail-row">
+            <span>MAQUINARIA</span>
+            <strong>{{ renta.maquinariaNombre }}</strong>
+          </div>
+
+          <div class="cyber-detail-row">
+            <span>CLIENTE</span>
+            <strong>{{ renta.clienteEmpresa }}</strong>
+          </div>
+
+          <div class="cyber-detail-row">
+            <span>PERIODO</span>
+            <strong>{{ renta.fechaInicio }} → {{ renta.fechaFinal }}</strong>
+          </div>
+        </div>
+
+        <div class="cyber-modal-danger-message">
+          <span>⚠</span>
+          ESTA ACCIÓN NO SE PUEDE DESHACER.
+        </div>
+      </div>
+
+      <div class="cyber-modal-actions">
+        <button
+          type="button"
+          class="cyber-modal-cancel"
+          (click)="cancelarEliminarRenta()"
+          [disabled]="eliminando()">
+          <span>CONSERVAR CONTRATO</span>
+        </button>
+
+        <button
+          type="button"
+          class="cyber-modal-confirm"
+          (click)="confirmarEliminarRenta()"
+          [disabled]="eliminando()">
+
+          @if (eliminando()) {
+            <span>ELIMINANDO...</span>
+          } @else {
+            <span>⌫ CONFIRMAR ELIMINACIÓN</span>
+          }
+        </button>
+      </div>
+
+      <div class="cyber-modal-footer">
+        <span>RUMA SECURITY PROTOCOL</span>
+        <span>DELETE REQUEST // {{ renta.id }}</span>
+      </div>
+
+    </div>
+  </div>
+}

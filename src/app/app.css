@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: #030712;
+  overflow: visible;
+  position: relative;
+  box-sizing: border-box;
+}
